@@ -6,7 +6,7 @@
 #define MAX 200
 
 // Printable ASCII punctuation characters supported by this cipher.
-const char symbols[] = "!\"#$%&'()*+,-./:;<=>?@[\\]^_\`{|}~";
+const char symbols[] = "!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~";
 
 // Encrypt or decrypt text using the same key.
 void processText(char str[], int key, int choice)
