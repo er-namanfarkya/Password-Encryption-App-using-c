@@ -5,18 +5,20 @@
 
 #define MAX 200
 
-// Printable ASCII punctuation characters supported by this cipher.
-const char symbols[] = "!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~";
+// Special character set
+const char symbols[] =
+    "!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~";
 
-// Encrypt or decrypt text using the same key.
+// Encryption and Decryption Function
 void processText(char str[], int key, int choice)
 {
-    int symbolCount = (int)strlen(symbols);
+    int symbolCount = strlen(symbols);
 
     for (int i = 0; str[i] != '\0'; i++)
     {
         unsigned char ch = (unsigned char)str[i];
 
+        // Uppercase letters
         if (ch >= 'A' && ch <= 'Z')
         {
             if (choice == 1)
@@ -24,6 +26,8 @@ void processText(char str[], int key, int choice)
             else
                 str[i] = 'A' + (ch - 'A' - key + 26) % 26;
         }
+
+        // Lowercase letters
         else if (ch >= 'a' && ch <= 'z')
         {
             if (choice == 1)
@@ -31,79 +35,49 @@ void processText(char str[], int key, int choice)
             else
                 str[i] = 'a' + (ch - 'a' - key + 26) % 26;
         }
+
+        // Numbers
         else if (ch >= '0' && ch <= '9')
         {
             int shift = key % 10;
+
             if (choice == 1)
                 str[i] = '0' + (ch - '0' + shift) % 10;
             else
                 str[i] = '0' + (ch - '0' - shift + 10) % 10;
         }
+
+        // Special characters
         else
         {
             const char *ptr = strchr(symbols, ch);
+
             if (ptr != NULL)
             {
                 int pos = (int)(ptr - symbols);
                 int shift = key % symbolCount;
+
                 if (choice == 1)
                     pos = (pos + shift) % symbolCount;
                 else
-                    pos = (pos - shift + symbolCount) % symbolCount;
+                    pos = (pos - shift + symbolCount)
+                          % symbolCount;
+
                 str[i] = symbols[pos];
             }
-            // Spaces and unsupported characters remain unchanged.
+
+            // Spaces and unsupported characters
+            // remain unchanged
         }
     }
 }
 
-// Read a line and detect input that exceeds the destination buffer.
-int readLine(char buffer[], size_t size)
-{
-    if (fgets(buffer, (int)size, stdin) == NULL)
-        return 0;
-
-    size_t len = strlen(buffer);
-    if (len > 0 && buffer[len - 1] == '\n')
-    {
-        buffer[len - 1] = '\0';
-        return 1;
-    }
-
-    if (!feof(stdin))
-    {
-        int ch;
-        while ((ch = getchar()) != '\n' && ch != EOF) {}
-        return -1;
-    }
-
-    return 1;
-}
-
-// Parse a whole-number input, allowing surrounding whitespace.
-int parseInteger(const char input[], long *value)
-{
-    char *end;
-    long parsed = strtol(input, &end, 10);
-
-    if (end == input)
-        return 0;
-
-    while (isspace((unsigned char)*end))
-        end++;
-
-    if (*end != '\0')
-        return 0;
-
-    *value = parsed;
-    return 1;
-}
-
-int main(void)
+int main()
 {
     char str[MAX];
     char input[50];
-    long value;
+    char *end;
+
     int key, choice;
 
     /*
@@ -112,17 +86,23 @@ int main(void)
     ========================================
 
     INPUT GUIDELINES:
-    - Uppercase letters: A-Z
-    - Lowercase letters: a-z
-    - Digits: 0-9
-    - Printable ASCII punctuation from symbols[]
-    - Spaces and unsupported characters remain unchanged.
-    - Key must be a whole number from 1 to 25.
-    - Use the same key to decrypt the result.
+
+    1. Uppercase letters (A-Z) supported.
+    2. Lowercase letters (a-z) supported.
+    3. Numbers (0-9) supported.
+    4. Printable special characters supported.
+    5. Spaces remain unchanged.
+    6. Key must be between 1 and 25.
+
+    IMPORTANT:
+    Use the same key for decryption.
 
     DISCLAIMER:
-    This is a learning/demo cipher, not secure encryption.
-    Do not use it to protect real passwords or sensitive data.
+    This application uses a custom
+    educational cipher.
+
+    It is NOT suitable for protecting
+    real-world passwords or sensitive data.
 
     ========================================
     */
@@ -130,54 +110,91 @@ int main(void)
     printf("\n========================================");
     printf("\n       PASSWORD ENCRYPTION APP");
     printf("\n========================================");
+
     printf("\n\n1. Encrypt Password");
     printf("\n2. Decrypt Password");
+
     printf("\n\nEnter your choice: ");
 
-    int status = readLine(input, sizeof(input));
-    if (status != 1 || !parseInteger(input, &value) ||
-        (value != 1 && value != 2))
-    {
-        printf("\nInvalid choice! Enter 1 or 2.\n");
-        return 1;
-    }
-    choice = (int)value;
+    if (fgets(input, sizeof(input), stdin) == NULL)
+        return 0;
 
+    long temp = strtol(input, &end, 10);
+
+    while (isspace((unsigned char)*end))
+        end++;
+
+    if (end == input || *end != '\0')
+    {
+        printf("\nInvalid choice!");
+        return 0;
+    }
+
+    choice = (int)temp;
+
+    if (choice != 1 && choice != 2)
+    {
+        printf("\nInvalid choice!");
+        return 0;
+    }
+
+    // KEY INPUT
     printf("\nEnter encryption key (1-25): ");
-    status = readLine(input, sizeof(input));
-    if (status != 1 || !parseInteger(input, &value) ||
-        value < 1 || value > 25)
-    {
-        printf("\nInvalid key! Key must be a whole number from 1 to 25.\n");
-        return 1;
-    }
-    key = (int)value;
 
-    printf("\nEnter your text: ");
-    status = readLine(str, sizeof(str));
-    if (status == 0)
+    if (fgets(input, sizeof(input), stdin) == NULL)
+        return 0;
+
+    temp = strtol(input, &end, 10);
+
+    while (isspace((unsigned char)*end))
+        end++;
+
+    if (end == input || *end != '\0')
     {
-        printf("\nCould not read input.\n");
-        return 1;
+        printf("\nInvalid key! Enter a valid number.");
+        return 0;
     }
-    if (status == -1)
+
+    if (temp < 1 || temp > 25)
     {
-        printf("\nInput is too long (maximum 199 characters).\n");
-        return 1;
+        printf("\nInvalid key! Key must be between 1 and 25.");
+        return 0;
     }
+
+    key = (int)temp;
+
+    // PASSWORD INPUT
+    printf("\nEnter your password: ");
+
+    if (fgets(str, sizeof(str), stdin) == NULL)
+        return 0;
+
+    // Check input length
+    if (strchr(str, '\n') == NULL && !feof(stdin))
+    {
+        printf("\nPassword is too long!");
+        return 0;
+    }
+
+    str[strcspn(str, "\n")] = '\0';
+
     if (str[0] == '\0')
     {
-        printf("\nInput cannot be empty!\n");
-        return 1;
+        printf("\nPassword cannot be empty!");
+        return 0;
     }
 
+    // ENCRYPTION / DECRYPTION
     processText(str, key, choice);
 
     if (choice == 1)
-        printf("\nEncrypted Text: %s", str);
+        printf("\n\nEncrypted Password: %s", str);
     else
-        printf("\nDecrypted Text: %s", str);
+        printf("\n\nDecrypted Password: %s", str);
 
-    printf("\n\nProcess completed.\n");
+    printf("\n\nProcess Completed Successfully!");
+
+    printf("\n========================================\n");
+
     return 0;
 }
